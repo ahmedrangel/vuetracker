@@ -4,6 +4,7 @@ export default defineEventHandler(async (event) => {
   const site = await db.select({
     slug: tables.sites.slug,
     url: tables.sites.url,
+    input: tables.sites.inputURL,
     hostname: tables.sites.hostname,
     domain: tables.sites.domain,
     language: tables.sites.language,
