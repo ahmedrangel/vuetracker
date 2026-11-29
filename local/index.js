@@ -28,7 +28,7 @@ router.get("/redirection?", async (req) => {
     headers: {
       "User-Agent": userAgent,
       "Accept-Language": "en-US,en;q=0.9",
-      "X-Forwarded-For": "23.45.67.89"
+      "X-Forwarded-For": "8.8.8.8"
     }
   });
   return { success: true, url: response.url };
