@@ -122,7 +122,7 @@ onBeforeMount(() => {
         </div>
         <h4 class="text-base">{{ result.title }}</h4>
       </div>
-      <img v-if="result.ogImage && !ogImageErrored" :src="ogImage" class="rounded-xl" :title="result.title || normalizeSITE(result.url)" :alt="result.title || normalizeSITE(result.url)" loading="lazy">
+      <img v-if="result.ogImage && !ogImageErrored" :src="ogImage" class="rounded-xl max-h-75 object-contain" :title="result.title || normalizeSITE(result.url)" :alt="result.title || normalizeSITE(result.url)" loading="lazy">
       <div class="tracking-tight flex gap-3 items-center rounded-xl transition">
         <div class="text-left flex flex-col gap-1">
           <h2 v-if="result.description" class="text-xl text-start">{{ result.siteName }}</h2>
