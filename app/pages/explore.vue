@@ -64,12 +64,12 @@ const generalWatch = computed(() => {
     selectedFramework: selectedFramework.value,
     selectedUI: selectedUI.value,
     inputQuery: inputQuery.value,
-    sortType: sortType.value
+    sortType: sortType.value,
+    currentPage: currentPage.value
   };
 });
 
 watch(generalWatch, () => {
-  currentPage.value = 1;
   const newPath = withQuery(path, {
     framework: selectedFramework.value,
     ui: selectedUI.value,
