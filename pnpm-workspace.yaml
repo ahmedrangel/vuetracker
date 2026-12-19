@@ -5,7 +5,6 @@ strictPeerDependencies: false
 allowBuilds:
   '@parcel/watcher': false
   esbuild: false
-  puppeteer: true
   vue-demi: false
   workerd: false
 

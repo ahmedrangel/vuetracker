@@ -44,6 +44,6 @@ jobs:
             git fetch
             git pull --rebase
             export PATH="/usr/local/share/pnpm/bin:$PATH"
-            npx puppeteer browsers install chrome
+            pnpm exec playwright install chromium
             pnpm i
             pm2 restart vuetracker --silent
