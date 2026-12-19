@@ -65,11 +65,11 @@ const generalWatch = computed(() => {
     selectedUI: selectedUI.value,
     inputQuery: inputQuery.value,
     sortType: sortType.value,
-    currentPage: currentPage.value
+
   };
 });
 
-watch(generalWatch, () => {
+const updateURL = () => {
   const newPath = withQuery(path, {
     framework: selectedFramework.value,
     ui: selectedUI.value,
@@ -78,7 +78,16 @@ watch(generalWatch, () => {
     page: currentPage.value === 1 ? undefined : currentPage.value.toString()
   });
   window.history.replaceState({}, "", newPath);
+};
+
+watch(generalWatch, () => {
+  currentPage.value = 1;
+  updateURL();
 }, { deep: true });
+
+watch(currentPage, () => {
+  updateURL();
+});
 
 watch(openSideBar, () => {
   if (openSideBar.value) document.body.classList.add("overflow-hidden");
