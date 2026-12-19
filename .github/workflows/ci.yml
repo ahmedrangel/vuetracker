@@ -43,6 +43,7 @@ jobs:
             cd /apps/vuetracker
             git fetch
             git pull --rebase
+            export PM2_HOME=/root/.pm2
             export PATH="/usr/local/share/pnpm/bin:$PATH"
             pnpm exec playwright install chromium
             pnpm i
