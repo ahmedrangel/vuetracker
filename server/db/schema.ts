@@ -11,9 +11,9 @@ export const sites = sqliteTable("sites", {
   siteName: text(),
   description: text(),
   ogImage: text(),
-  isAdultContent: integer().notNull().default(0),
-  hasSSR: integer().notNull().default(0),
-  isStatic: integer(),
+  isAdultContent: integer({ mode: "boolean" }).notNull().default(false),
+  hasSSR: integer({ mode: "boolean"}).notNull().default(false),
+  isStatic: integer({ mode: "boolean" }),
   vueVersion: text().notNull(),
   createdAt: integer().notNull(),
   updatedAt: integer().notNull()

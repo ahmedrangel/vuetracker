@@ -14,7 +14,7 @@ declare global {
   }
 
   interface VueTrackerSiteIcons {
-    url?: sring | null;
+    url: string;
     sizes?: string | null;
   }
 
@@ -32,11 +32,11 @@ declare global {
     domain: string;
     framework?: VueTrackerTechnology;
     frameworkModules?: VueTrackerTechnology[];
-    hasSSR: number;
+    hasSSR: boolean;
     hostname: string;
     meta?: Meta;
-    isAdultContent: number;
-    isStatic: number;
+    isAdultContent: boolean;
+    isStatic?: boolean | null;
     plugins?: VueTrackerTechnology[];
     ui?: VueTrackerTechnology | null;
     server?: VueTrackerTechnology;
@@ -56,8 +56,8 @@ declare global {
     title?: string;
     ogImage?: string | null;
     technologies: VueTrackerTechnology[];
-    isStatic?: number;
-    hasSSR: number;
+    isStatic?: boolean | null;
+    hasSSR: boolean;
     vueVersion: string;
     updatedAt: number;
     createdAt: number;

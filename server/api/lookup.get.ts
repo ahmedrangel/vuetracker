@@ -49,9 +49,9 @@ export default defineCachedEventHandler(async (event) => {
       siteName: result.meta?.siteName,
       description: result.meta?.description,
       ogImage: result.meta?.ogImage,
-      isAdultContent: Number(result.meta?.isAdultContent),
-      hasSSR: Number(result.hasSSR),
-      isStatic: Number(result.isStatic),
+      isAdultContent: result.meta?.isAdultContent,
+      hasSSR: result.hasSSR,
+      isStatic: result.isStatic,
       vueVersion: result.vueVersion,
       createdAt: now,
       updatedAt: now
@@ -95,9 +95,9 @@ export default defineCachedEventHandler(async (event) => {
       siteName: result.meta?.siteName,
       description: result.meta?.description,
       ogImage: result.meta?.ogImage,
-      isAdultContent: Number(result.meta?.isAdultContent),
-      hasSSR: Number(result.hasSSR),
-      isStatic: Number(result.isStatic),
+      isAdultContent: result.meta?.isAdultContent,
+      hasSSR: result.hasSSR,
+      isStatic: result.isStatic,
       vueVersion: result.vueVersion,
       updatedAt: now
     }).where(or(eq(tables.sites.slug, site.slug), eq(tables.sites.url, siteURL))).returning().get();
