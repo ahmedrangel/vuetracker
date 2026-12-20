@@ -11,6 +11,10 @@ export const fetchVueTrackerProxy = async (url: string) => {
     // Cause 4 = vue not detected
     if (error?.cause?.code === 4) {
       await db.delete(tables.sites).where(eq(tables.sites.url, url)).run();
+      throw createError({
+        status: ErrorCode.UNPROCESSABLE_ENTITY,
+        message: error?.message || "Vue not detected"
+      });
     }
     throw createError({
       status: ErrorCode.INTERNAL_SERVER_ERROR,
