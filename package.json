@@ -56,6 +56,6 @@
   "packageManager": "pnpm@12.30.1",
   "dependencies": {
     "@nuxt/ui": "^4.13.3",
-    "vuetracker-analyzer": "^0.4.0"
+    "vuetracker-analyzer": "^0.4.1"
   }
 }
