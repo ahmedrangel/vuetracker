@@ -30,6 +30,7 @@ export default defineCachedEventHandler(async (event) => {
   const parsedResultURL = parseURL(result.url);
   const siteURL = `${parsedResultURL.protocol}//${parsedResultURL.host}${parsedResultURL.pathname || ""}`;
   const siteValues = {
+    slug: siteSlug,
     url: siteURL,
     hostname: result.hostname,
     domain: result.domain,
@@ -51,7 +52,7 @@ export default defineCachedEventHandler(async (event) => {
   let duplicateSite = siteByURL && site && siteByURL.slug !== site.slug ? site : undefined;
   let savedSite = siteToUpdate
     ? await db.update(tables.sites).set(siteValues).where(eq(tables.sites.slug, siteToUpdate.slug)).returning().get()
-    : await db.insert(tables.sites).values({ slug: siteSlug, ...siteValues, createdAt: now }).onConflictDoNothing().returning().get();
+    : await db.insert(tables.sites).values({ ...siteValues, createdAt: now }).onConflictDoNothing().returning().get();
 
   if (!savedSite) {
     const [conflictedByURL, conflictedBySlug] = await Promise.all([
