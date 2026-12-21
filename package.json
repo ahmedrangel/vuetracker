@@ -29,6 +29,7 @@
   "devDependencies": {
     "@iconify-json/fa6-solid": "^1.2.4",
     "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/lucide": "^1.2.168",
     "@iconify-json/ph": "^1.2.2",
     "@libsql/client": "^0.18.0",
     "@nuxt/eslint": "^1.17.0",
