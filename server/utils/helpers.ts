@@ -16,6 +16,14 @@ export const fetchVueTrackerProxy = async (url: string) => {
         message: error?.message || "Vue not detected"
       });
     }
+    // Cause 2 = unreachable URL
+    if (error?.cause?.code === 2) {
+      await db.delete(tables.sites).where(eq(tables.sites.url, url)).run();
+      throw createError({
+        status: ErrorCode.UNPROCESSABLE_ENTITY,
+        message: error?.message || "Unreachable URL"
+      });
+    }
     throw createError({
       status: ErrorCode.INTERNAL_SERVER_ERROR,
       message: error?.message || error || "An error occurred while analyzing, please try again later"
