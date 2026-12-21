@@ -1,4 +1,5 @@
 import { SITE } from "../app/utils/site";
+import icons from "./icons";
 
 export default defineNuxtConfig({
 
@@ -120,7 +121,8 @@ export default defineNuxtConfig({
 
   icon: {
     mode: "svg",
-    clientBundle: { scan: true, sizeLimitKb: 2048 },
+    provider: "none",
+    clientBundle: { icons },
     customCollections: [
       { prefix: "vuetracker", dir: "./node_modules/vuetracker-analyzer/dist/icons" }
     ]
