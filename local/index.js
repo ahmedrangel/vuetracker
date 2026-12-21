@@ -13,8 +13,11 @@ const config = {
 
 router.get("/analyze?", async (req) => {
   const { url } = req.query;
-  return analyze(url, config).catch((e) => {
-    return json({ success: false, error: { message: e.message, cause: e.cause } }, { status: 500 });
+  return analyze(url, config).catch(() => {
+    delete config.userAgent;
+    return analyze(url, config).catch((e) => {
+      return json({ success: false, error: { message: e.message, cause: e.cause } }, { status: 500 });
+    });
   });
 });
 
