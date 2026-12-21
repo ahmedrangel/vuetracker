@@ -24,18 +24,18 @@ export default defineCachedEventHandler(async (event) => {
 
   const site = await selectSite(eq(tables.sites.slug, siteSlug));
 
+  let result: VueTrackerProxyResponse | null = null;
+
+  if (!site || site.slug && site.updatedAt < now - maxAge) {
+    result = await fetchVueTrackerProxy(finalURL);
+  }
+
   if (!site) {
     console.info("Site not found in database");
-    const [result] = await Promise.all([
-      fetchVueTrackerProxy(finalURL),
+    if (!result) throw createError({ status: ErrorCode.NOT_FOUND, message: "Failed to fetch site data" });
+    await Promise.all([
       db.delete(tables.sites).where(eq(tables.sites.slug, siteSlug)).run()
     ]);
-    if (!result) {
-      throw createError({
-        status: ErrorCode.NOT_FOUND,
-        message: "Failed to fetch site data"
-      });
-    }
     const parsedResultURL = parseURL(result.url);
     const siteURL = `${parsedResultURL.protocol}//${parsedResultURL.host}${parsedResultURL.pathname}`;
     const site = await db.insert(tables.sites).values({
@@ -71,18 +71,44 @@ export default defineCachedEventHandler(async (event) => {
         message: "Site not found"
       });
     }
-    return conflictedSite;
+    console.info("Conflicted site found, updating");
+    await Promise.all([
+      db.delete(tables.technologies).where(eq(tables.technologies.siteSlug, conflictedSite.slug)).run(),
+      db.delete(tables.icons).where(eq(tables.icons.siteSlug, conflictedSite.slug)).run()
+    ]);
+    const updatedSite = await db.update(tables.sites).set({
+      slug: siteSlug,
+      url: siteURL,
+      hostname: result.hostname,
+      domain: result.domain,
+      inputURL: rawURL,
+      language: result.meta?.language,
+      title: result.meta?.title,
+      siteName: result.meta?.siteName,
+      description: result.meta?.description,
+      ogImage: result.meta?.ogImage,
+      isAdultContent: result.meta?.isAdultContent,
+      hasSSR: result.hasSSR,
+      isStatic: result.isStatic,
+      vueVersion: result.vueVersion,
+      updatedAt: now
+    }).where(eq(tables.sites.slug, conflictedSite.slug)).returning().get();
+    const { icons, technologies } = await handleSiteDataInsertion(result, siteSlug);
+    return {
+      ...updatedSite,
+      icons,
+      technologies
+    };
   }
 
   // Site found in db but outdated
   if (site.slug && site.updatedAt < now - maxAge) {
     console.info("Site outdated, updating");
-    const result = await fetchVueTrackerProxy(finalURL);
+    if (!result) throw createError({ status: ErrorCode.NOT_FOUND, message: "Failed to fetch site data" });
     await Promise.all([
       db.delete(tables.technologies).where(eq(tables.technologies.siteSlug, site.slug)).run(),
       db.delete(tables.icons).where(eq(tables.icons.siteSlug, site.slug)).run()
     ]);
-
     const parsedResultURL = parseURL(result.url);
     const siteURL = `${parsedResultURL.protocol}//${parsedResultURL.host}${parsedResultURL.pathname}`;
     const updatedSite = await db.update(tables.sites).set({
@@ -117,5 +143,6 @@ export default defineCachedEventHandler(async (event) => {
   maxAge: 3600, // Browser/KV cache 1 h
   group: "api",
   name: "lookup",
-  getKey: event => normalizeSITE((getQuery(event)?.url as string))?.replace(/[-./]/g, "_")
+  getKey: event => normalizeSITE((getQuery(event)?.url as string))?.replace(/[-./]/g, "_"),
+  shouldBypassCache: () => !!import.meta.dev
 });
