@@ -6,24 +6,16 @@ const dark = computed({
   set: () => colorMode.preference = colorMode.value === "dark" ? "light" : "dark"
 });
 
-const icons = { sun: "ph:sun-duotone", moon: "ph:moon-duotone" };
-const modeIcon = ref("ph:circle-dashed-thin");
 const menuOpen = ref(false);
-
-onMounted(() => {
-  watch(dark, (val) => {
-    modeIcon.value = val ? icons.moon : icons.sun;
-  }, { immediate: true });
-});
 
 const rightItems = [
   { label: "Explore", to: "/explore", type: "link" }
 ];
 
-const iconItems = computed(() => [
-  { icon: modeIcon.value, type: "button", action: () => dark.value = !dark.value },
+const iconItems = [
+  { type: "button", action: () => dark.value = !dark.value },
   { icon: "ph:github-logo-duotone", to: "https://github.com/ahmedrangel/vuetracker", type: "link", target: "_blank" }
-]);
+];
 </script>
 
 <template>
@@ -54,11 +46,12 @@ const iconItems = computed(() => [
           </div>
           <div class="nav-tabs flex space-x-1">
             <template v-for="(it, i) of iconItems" :key="i">
-              <button v-if="it.type === 'button'" v-ripple type="button" class="rounded-md px-1 py-1 hover:bg-neutral-100 hover:dark:bg-neutral-800" @click="it.action">
-                <Icon :name="it.icon" size="1.4em" />
+              <button v-if="it.type === 'button'" v-ripple type="button" class="rounded-md px-1 py-1 hover:bg-neutral-100 hover:dark:bg-neutral-800" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'" @click="it.action">
+                <Icon name="ph:sun-duotone" class="dark:hidden" size="1.4em" />
+                <Icon name="ph:moon-duotone" class="hidden dark:block" size="1.4em" />
               </button>
               <NuxtLink v-else-if="it.type === 'link'" v-ripple :to="it.to" :target="it.target" class="rounded-md px-2 py-1 hover:bg-neutral-100 hover:dark:bg-neutral-800">
-                <Icon :name="it.icon" size="1.4em" />
+                <Icon v-if="it.icon" :name="it.icon" size="1.4em" />
               </NuxtLink>
             </template>
           </div>
