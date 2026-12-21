@@ -55,15 +55,17 @@ export default defineCachedEventHandler(async (event) => {
     : await db.insert(tables.sites).values({ ...siteValues, createdAt: now }).onConflictDoNothing().returning().get();
 
   if (!savedSite) {
-    const [conflictedByURL, conflictedBySlug] = await Promise.all([
+    const [conflictedByURL, conflictedBySlug, conflictedByInput] = await Promise.all([
       selectSite(eq(tables.sites.url, siteURL)),
-      selectSite(eq(tables.sites.slug, siteSlug))
+      selectSite(eq(tables.sites.slug, siteSlug)),
+      selectSite(eq(tables.sites.inputURL, rawURL))
     ]);
-    const conflictedSite = conflictedByURL ?? conflictedBySlug;
+    const conflictedSite = conflictedByURL ?? conflictedBySlug ?? conflictedByInput;
     if (!conflictedSite) {
       throw createError({ status: ErrorCode.NOT_FOUND, message: "Site not found" });
     }
     if (conflictedBySlug && conflictedBySlug.slug !== conflictedSite.slug) duplicateSite = conflictedBySlug;
+    if (conflictedByInput && conflictedByInput.slug !== conflictedSite.slug) duplicateSite = conflictedByInput;
     savedSite = await db.update(tables.sites).set(siteValues).where(eq(tables.sites.slug, conflictedSite.slug)).returning().get();
   }
 
