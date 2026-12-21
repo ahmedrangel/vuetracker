@@ -23,121 +23,63 @@ export default defineCachedEventHandler(async (event) => {
   const now = Date.now();
 
   const site = await selectSite(eq(tables.sites.slug, siteSlug));
+  if (site && site.updatedAt >= now - maxAge) return site;
 
-  let result: VueTrackerProxyResponse | null = null;
+  console.info(site ? "Site outdated, updating" : "Site not found, creating");
+  const result = await fetchVueTrackerProxy(finalURL);
+  const parsedResultURL = parseURL(result.url);
+  const siteURL = `${parsedResultURL.protocol}//${parsedResultURL.host}${parsedResultURL.pathname || ""}`;
+  const siteValues = {
+    url: siteURL,
+    hostname: result.hostname,
+    domain: result.domain,
+    inputURL: rawURL,
+    language: result.meta?.language,
+    title: result.meta?.title,
+    siteName: result.meta?.siteName,
+    description: result.meta?.description,
+    ogImage: result.meta?.ogImage,
+    isAdultContent: result.meta?.isAdultContent,
+    hasSSR: result.hasSSR,
+    isStatic: result.isStatic,
+    vueVersion: result.vueVersion,
+    updatedAt: now
+  };
 
-  if (!site || site.slug && site.updatedAt < now - maxAge) {
-    result = await fetchVueTrackerProxy(finalURL);
-  }
+  const siteByURL = await selectSite(eq(tables.sites.url, siteURL));
+  const siteToUpdate = siteByURL ?? site;
+  let duplicateSite = siteByURL && site && siteByURL.slug !== site.slug ? site : undefined;
+  let savedSite = siteToUpdate
+    ? await db.update(tables.sites).set(siteValues).where(eq(tables.sites.slug, siteToUpdate.slug)).returning().get()
+    : await db.insert(tables.sites).values({ slug: siteSlug, ...siteValues, createdAt: now }).onConflictDoNothing().returning().get();
 
-  if (!site) {
-    console.info("Site not found in database");
-    if (!result) throw createError({ status: ErrorCode.NOT_FOUND, message: "Failed to fetch site data" });
-    await Promise.all([
-      db.delete(tables.sites).where(eq(tables.sites.slug, siteSlug)).run()
+  if (!savedSite) {
+    const [conflictedByURL, conflictedBySlug] = await Promise.all([
+      selectSite(eq(tables.sites.url, siteURL)),
+      selectSite(eq(tables.sites.slug, siteSlug))
     ]);
-    const parsedResultURL = parseURL(result.url);
-    const siteURL = `${parsedResultURL.protocol}//${parsedResultURL.host}${parsedResultURL.pathname}`;
-    const site = await db.insert(tables.sites).values({
-      slug: siteSlug,
-      url: siteURL,
-      hostname: result.hostname,
-      domain: result.domain,
-      inputURL: rawURL,
-      language: result.meta?.language,
-      title: result.meta?.title,
-      siteName: result.meta?.siteName,
-      description: result.meta?.description,
-      ogImage: result.meta?.ogImage,
-      isAdultContent: result.meta?.isAdultContent,
-      hasSSR: result.hasSSR,
-      isStatic: result.isStatic,
-      vueVersion: result.vueVersion,
-      createdAt: now,
-      updatedAt: now
-    }).onConflictDoNothing().returning().get();
-    if (site) {
-      const { icons, technologies } = await handleSiteDataInsertion(result, siteSlug);
-      return {
-        ...site,
-        icons,
-        technologies
-      };
-    }
-    const conflictedSite = await selectSite(eq(tables.sites.url, siteURL));
+    const conflictedSite = conflictedByURL ?? conflictedBySlug;
     if (!conflictedSite) {
-      throw createError({
-        status: ErrorCode.NOT_FOUND,
-        message: "Site not found"
-      });
+      throw createError({ status: ErrorCode.NOT_FOUND, message: "Site not found" });
     }
-    console.info("Conflicted site found, updating");
-    await Promise.all([
-      db.delete(tables.technologies).where(eq(tables.technologies.siteSlug, conflictedSite.slug)).run(),
-      db.delete(tables.icons).where(eq(tables.icons.siteSlug, conflictedSite.slug)).run()
-    ]);
-    const updatedSite = await db.update(tables.sites).set({
-      slug: siteSlug,
-      url: siteURL,
-      hostname: result.hostname,
-      domain: result.domain,
-      inputURL: rawURL,
-      language: result.meta?.language,
-      title: result.meta?.title,
-      siteName: result.meta?.siteName,
-      description: result.meta?.description,
-      ogImage: result.meta?.ogImage,
-      isAdultContent: result.meta?.isAdultContent,
-      hasSSR: result.hasSSR,
-      isStatic: result.isStatic,
-      vueVersion: result.vueVersion,
-      updatedAt: now
-    }).where(eq(tables.sites.slug, conflictedSite.slug)).returning().get();
-    const { icons, technologies } = await handleSiteDataInsertion(result, siteSlug);
-    return {
-      ...updatedSite,
-      icons,
-      technologies
-    };
+    if (conflictedBySlug && conflictedBySlug.slug !== conflictedSite.slug) duplicateSite = conflictedBySlug;
+    savedSite = await db.update(tables.sites).set(siteValues).where(eq(tables.sites.slug, conflictedSite.slug)).returning().get();
   }
 
-  // Site found in db but outdated
-  if (site.slug && site.updatedAt < now - maxAge) {
-    console.info("Site outdated, updating");
-    if (!result) throw createError({ status: ErrorCode.NOT_FOUND, message: "Failed to fetch site data" });
-    await Promise.all([
-      db.delete(tables.technologies).where(eq(tables.technologies.siteSlug, site.slug)).run(),
-      db.delete(tables.icons).where(eq(tables.icons.siteSlug, site.slug)).run()
-    ]);
-    const parsedResultURL = parseURL(result.url);
-    const siteURL = `${parsedResultURL.protocol}//${parsedResultURL.host}${parsedResultURL.pathname}`;
-    const updatedSite = await db.update(tables.sites).set({
-      url: siteURL,
-      hostname: result.hostname,
-      domain: result.domain,
-      inputURL: rawURL,
-      language: result.meta?.language,
-      title: result.meta?.title,
-      siteName: result.meta?.siteName,
-      description: result.meta?.description,
-      ogImage: result.meta?.ogImage,
-      isAdultContent: result.meta?.isAdultContent,
-      hasSSR: result.hasSSR,
-      isStatic: result.isStatic,
-      vueVersion: result.vueVersion,
-      updatedAt: now
-    }).where(or(eq(tables.sites.slug, site.slug), eq(tables.sites.url, siteURL))).returning().get();
-
-    const { icons, technologies } = await handleSiteDataInsertion(result, siteSlug);
-    return {
-      ...updatedSite,
-      icons,
-      technologies
-    };
+  if (!savedSite) {
+    throw createError({ status: ErrorCode.NOT_FOUND, message: "Site not found" });
   }
 
-  console.info("Site found in database and is not expired");
-  return site;
+  const { icons, technologies } = await handleSiteDataInsertion(result, savedSite.slug);
+  if (duplicateSite && duplicateSite.slug !== savedSite.slug) {
+    await db.delete(tables.sites).where(eq(tables.sites.slug, duplicateSite.slug)).run();
+  }
+
+  return {
+    ...savedSite,
+    icons,
+    technologies
+  };
 }, {
   swr: false,
   maxAge: 3600, // Browser/KV cache 1 h
