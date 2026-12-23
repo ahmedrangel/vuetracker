@@ -53,6 +53,16 @@ export default defineNuxtConfig({
     fallback: "light"
   },
 
+  ui: {
+    theme: {
+      colors: ["primary"]
+    },
+    colors: {
+      neutral: "zinc",
+      primary: "green"
+    }
+  },
+
   runtimeConfig: {
     analyzer: {
       proxyURL: ""
@@ -112,6 +122,12 @@ export default defineNuxtConfig({
     }
   },
 
+  typescript: {
+    nodeTsConfig: {
+      include: ["../local/**/*"]
+    }
+  },
+
   eslint: {
     config: {
       autoInit: false,
@@ -140,15 +156,5 @@ export default defineNuxtConfig({
       { label: "Priority", select: "sitemap:priority", width: "12.5%" },
       { label: "Last Modified", select: "sitemap:lastmod", width: "35%" }
     ]
-  },
-
-  ui: {
-    theme: {
-      colors: ["primary"]
-    },
-    colors: {
-      neutral: "zinc",
-      primary: "green"
-    }
   }
 });
