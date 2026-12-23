@@ -17,7 +17,8 @@ export default defineCachedEventHandler(async (event) => {
   const redirectedURL = (await $fetch<{ url: string }>(`${config.analyzer.proxyURL}/redirection`, {
     query: { url }
   }).catch(() => null))?.url;
-  const parsedURL = parseURL(redirectedURL || url)!;
+  const toParseURL = !redirectedURL?.includes("/challenge") ? redirectedURL || url : url;
+  const parsedURL = parseURL(toParseURL)!;
   const finalURL = `${parsedURL.protocol}//${parsedURL.host}${parsedURL.pathname || ""}`;
   const siteSlug = normalizeSITE(finalURL)?.replace("www.", "")?.replaceAll(".", "-")?.replaceAll("/", "_");
   const now = Date.now();
@@ -50,9 +51,7 @@ export default defineCachedEventHandler(async (event) => {
   const siteByURL = await selectSite(eq(tables.sites.url, siteURL));
   const siteToUpdate = siteByURL ?? site;
   let duplicateSite = siteByURL && site && siteByURL.slug !== site.slug ? site : undefined;
-  let savedSite = siteToUpdate
-    ? await db.update(tables.sites).set(siteValues).where(eq(tables.sites.slug, siteToUpdate.slug)).returning().get()
-    : await db.insert(tables.sites).values({ ...siteValues, createdAt: now }).onConflictDoNothing().returning().get();
+  let savedSite = siteToUpdate ? await db.update(tables.sites).set(siteValues).where(eq(tables.sites.slug, siteToUpdate.slug)).returning().get() : await db.insert(tables.sites).values({ ...siteValues, createdAt: now }).onConflictDoNothing().returning().get();
 
   if (!savedSite) {
     const [conflictedByURL, conflictedBySlug] = await Promise.all([
