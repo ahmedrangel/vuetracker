@@ -216,8 +216,8 @@ importers:
         specifier: ^4.13.3
         version: 4.13.3(f19c3ddf146db3439ad3757af56cd989)
       vuetracker-analyzer:
-        specifier: ^0.5.6
-        version: 0.5.6
+        specifier: ^0.5.7
+        version: 0.5.7
     devDependencies:
       '@iconify-json/fa6-solid':
         specifier: ^1.2.4
@@ -6515,8 +6515,8 @@ packages:
       typescript:
         optional: true
 
-  vuetracker-analyzer@0.5.6:
-    resolution: {integrity: sha512-rV6JfhLBe+J9gbt5+9H8G96uEHDrFq3hedc7TByuBFKT33VP/wR0rrpv1kxIOuE4GSJT6fxXNkf58GXM4bKWoA==}
+  vuetracker-analyzer@0.5.7:
+    resolution: {integrity: sha512-aoMZPzqpIvt0QffBEWg+JxGXsIqxnROdGODWfekEKCJmZN6tkqbMREdfSmXORGd+Hw+iin7zUdhrFN67gsNMjA==}
 
   w3c-keyname@2.2.8:
     resolution: {integrity: sha512-dpojBhNsCNN7T82Tm7k26A6G9ML3NkhDsnw9n/eoxSRlVBB4CEtIQ/KTCLI2Fwf3ataSXRhYFkQi3SlnFwPvPQ==}
@@ -13453,7 +13453,7 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
 
-  vuetracker-analyzer@0.5.6:
+  vuetracker-analyzer@0.5.7:
     dependencies:
       consola: 3.4.2
       playwright: 1.66.1
